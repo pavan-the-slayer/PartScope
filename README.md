@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # PartsScope — Android Hardware Authenticity & Diagnostic Software
 
 PartsScope is a Windows desktop diagnostic application that connects to Android
@@ -82,3 +83,6 @@ and browser-based measurements cannot confirm every replacement component.
 Results marked "Replacement Suspected" or "Mismatch Detected" warrant physical
 inspection by a qualified technician. Speaker frequency response and touchscreen
 latency measured via browser are indicative, not definitive.
+=======
+# PartScope
+>>>>>>> 0d0aafc12512fe898fa0200f4f06d07d6319234f
