@@ -1,0 +1,9 @@
+flask==3.0.3
+flask-cors==4.0.0
+python-dotenv==1.0.1
+
+# Optional: only needed for PostgreSQL (main app DB).
+# The prototype defaults to SQLite, which is built into Python.
+# Install separately if you want PostgreSQL:
+#   pip install psycopg2-binary
+# psycopg2-binary==2.9.9

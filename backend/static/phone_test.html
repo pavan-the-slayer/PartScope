@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PartsScope - Phone Test Interface</title>
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --charcoal-900: #0b0f13;
+    --charcoal-800: #12181f;
+    --charcoal-700: #1b232c;
+    --cyan-400: #22d3ee;
+    --cyan-500: #06b6d4;
+    --cyan-600: #0891b2;
+    --slate-400: #94a3b8;
+    --slate-500: #64748b;
+    --green-400: #4ade80;
+    --amber-400: #fbbf24;
+    --red-400: #f87171;
+    --orange-400: #fb923c;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--charcoal-900);
+    color: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .hidden { display: none !important; }
+  .flex { display: flex; }
+  .flex-col { flex-direction: column; }
+  .items-center { align-items: center; }
+  .justify-center { justify-content: center; }
+  .justify-between { justify-content: space-between; }
+  .gap-2 { gap: 8px; }
+  .gap-4 { gap: 16px; }
+  .w-full { width: 100%; }
+  .h-full { height: 100%; }
+  .text-center { text-align: center; }
+  .text-white { color: #ffffff; }
+  .text-slate-400 { color: var(--slate-400); }
+  .text-cyan-400 { color: var(--cyan-400); }
+  .text-amber-400 { color: var(--amber-400); }
+  .text-red-400 { color: var(--red-400); }
+  .text-green-400 { color: var(--green-400); }
+  .text-xs { font-size: 12px; }
+  .text-sm { font-size: 14px; }
+  .text-lg { font-size: 18px; }
+  .text-xl { font-size: 20px; }
+  .font-bold { font-weight: 700; }
+  .font-medium { font-weight: 500; }
+  .font-mono { font-family: 'SF Mono', 'JetBrains Mono', monospace; }
+  .uppercase { text-transform: uppercase; }
+  .tracking-wider { letter-spacing: 0.05em; }
+  .mb-2 { margin-bottom: 8px; }
+  .mb-4 { margin-bottom: 16px; }
+  .mb-6 { margin-bottom: 24px; }
+  .mt-2 { margin-top: 8px; }
+  .mt-4 { margin-top: 16px; }
+  .p-4 { padding: 16px; }
+  .p-6 { padding: 24px; }
+  .px-4 { padding-left: 16px; padding-right: 16px; }
+  .py-2 { padding-top: 8px; padding-bottom: 8px; }
+  .rounded-lg { border-radius: 8px; }
+  .rounded-full { border-radius: 9999px; }
+  .bg-charcoal-800 { background: var(--charcoal-800); }
+  .bg-charcoal-700 { background: var(--charcoal-700); }
+  .bg-charcoal-900 { background: var(--charcoal-900); }
+  .border { border: 1px solid; }
+  .border-charcoal-700 { border-color: var(--charcoal-700); }
+  .border-cyan-500 { border-color: var(--cyan-500); }
+  .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0,0,0,0.5); }
+
+  /* Layout */
+  #app { height: 100vh; display: flex; flex-direction: column; }
+  header {
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    background: var(--charcoal-900);
+    border-bottom: 1px solid var(--charcoal-800);
+    z-index: 10;
+  }
+  main { flex: 1; overflow-y: auto; padding: 16px; }
+  .card {
+    background: var(--charcoal-800);
+    border: 1px solid var(--charcoal-700);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    min-height: 44px;
+  }
+  .btn-primary { background: var(--cyan-600); color: #fff; }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-secondary { background: var(--charcoal-700); color: #fff; border: 1px solid var(--charcoal-700); }
+  .btn-danger { background: rgba(248, 113, 113, 0.15); color: var(--red-400); border: 1px solid rgba(248, 113, 113, 0.4); }
+  .btn:active { transform: scale(0.96); }
+
+  /* Pairing screen */
+  .pairing-box {
+    text-align: center;
+    padding: 40px 16px;
+  }
+  .pairing-code {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    color: var(--cyan-400);
+    font-family: 'SF Mono', 'JetBrains Mono', monospace;
+    background: var(--charcoal-800);
+    border: 1px solid var(--cyan-500);
+    border-radius: 8px;
+    padding: 16px;
+    display: inline-block;
+    margin: 16px 0;
+  }
+  .url-box {
+    background: var(--charcoal-700);
+    border: 1px solid var(--charcoal-700);
+    border-radius: 8px;
+    padding: 12px;
+    margin: 12px 0;
+    word-break: break-all;
+    font-size: 12px;
+    color: var(--slate-400);
+  }
+
+  /* Status chip */
+  .status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid;
+  }
+  .chip-verified { background: rgba(74, 222, 128, 0.15); color: var(--green-400); border-color: rgba(74, 222, 128, 0.3); }
+  .chip-replacement-suspected { background: rgba(251, 191, 36, 0.15); color: var(--amber-400); border-color: rgba(251, 191, 36, 0.3); }
+  .chip-mismatch-detected { background: rgba(251, 146, 60, 0.15); color: var(--orange-400); border-color: rgba(251, 146, 60, 0.3); }
+  .chip-degraded { background: rgba(248, 113, 113, 0.15); color: var(--red-400); border-color: rgba(248, 113, 113, 0.3); }
+  .chip-unable-to-verify { background: rgba(148, 163, 184, 0.15); color: var(--slate-400); border-color: rgba(148, 163, 184, 0.3); }
+  .chip-unknown { background: rgba(148, 163, 184, 0.1); color: var(--slate-500); border-color: rgba(148, 163, 184, 0.2); }
+
+  /* Connection status */
+  .conn-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--slate-500);
+    display: inline-block;
+    margin-right: 6px;
+  }
+  .conn-dot.connected { background: var(--green-400); box-shadow: 0 0 8px var(--green-400); }
+  .conn-dot.disconnected { background: var(--red-400); box-shadow: 0 0 8px var(--red-400); }
+
+  /* Display test patterns */
+  .pattern-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .pattern-btn {
+    aspect-ratio: 1;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .pattern-btn.active {
+    box-shadow: 0 0 0 3px var(--cyan-500);
+  }
+  .pattern-label {
+    position: absolute;
+    bottom: 6px;
+    left: 6px;
+    right: 6px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+    text-align: center;
+  }
+
+  .fullscreen-pattern {
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+  }
+  .fullscreen-pattern.active { display: flex; }
+  .fullscreen-pattern .pattern-close {
+    position: absolute;
+    top: 12px; right: 12px;
+    color: #fff;
+    font-size: 24px;
+    background: rgba(0,0,0,0.5);
+    border-radius: 50%;
+    width: 44px; height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 60;
+  }
+
+  /* Speaker test */
+  .freq-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .freq-btn {
+    height: 56px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .freq-btn.active { background: var(--cyan-600); color: #fff; }
+  .freq-btn:not(.active) { background: var(--charcoal-700); color: var(--slate-400); border: 1px solid var(--charcoal-700); }
+
+  .audio-meter {
+    height: 4px;
+    background: var(--charcoal-700);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .audio-meter-fill {
+    height: 100%;
+    background: var(--cyan-400);
+    width: 0%;
+    transition: width 0.1s;
+  }
+
+  /* Touchscreen grid */
+  .touch-grid {
+    display: grid;
+    gap: 4px;
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto;
+    aspect-ratio: 1;
+  }
+  .touch-cell {
+    aspect-ratio: 1;
+    background: var(--charcoal-800);
+    border: 1px solid var(--charcoal-700);
+    border-radius: 4px;
+    position: relative;
+  }
+  .touch-cell.touched { background: var(--cyan-500); }
+  .touch-cell.active-touch {
+    position: relative;
+  }
+  .touch-cell.active-touch::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 60%; height: 60%;
+    background: rgba(255,255,255,0.3);
+    border-radius: 50%;
+  }
+
+  /* Result display */
+  .result-box {
+    background: var(--charcoal-700);
+    border: 1px solid var(--charcoal-700);
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 12px;
+    font-size: 12px;
+  }
+  .result-line { display: flex; justify-content: space-between; margin: 4px 0; }
+  .result-label { color: var(--slate-400); }
+  .result-value { color: #fff; font-family: monospace; }
+
+  /* Microphone permission */
+  .mic-permission {
+    border: 1px dashed var(--charcoal-700);
+    border-radius: 8px;
+    padding: 12px;
+    margin: 12px 0;
+  }
+
+  .animate-pulse { animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+  .scan-ring {
+    width: 20px; height: 20px;
+    border: 2px solid transparent;
+    border-top-color: var(--cyan-400);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="flex items-center gap-2">
+      <div class="w-6 h-6 rounded-lg bg-cyan-600 flex items-center justify-center text-charcoal-900 font-bold text-[10px]">PS</div>
+      <span class="font-bold text-lg">Parts<span class="text-cyan-400">Scope</span></span>
+    </div>
+    <div class="flex items-center gap-2" id="connStatus">
+      <span class="conn-dot disconnected" id="connDot"></span>
+      <span class="text-xs text-slate-400" id="connText">Disconnected</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Pairing Screen -->
+    <section id="pairingScreen" class="pairing-box hidden">
+      <h2 class="text-xl font-bold mb-4">Pair Phone</h2>
+      <p class="text-sm text-slate-400 mb-6">Enter the pairing code shown on your laptop</p>
+      <div class="flex flex-col items-center gap-4">
+        <input type="text" id="pairingCodeInput" maxlength="6" placeholder="ABC123"
+               class="w-full max-w-xs bg-charcoal-800 border border-charcoal-700 rounded-lg px-4 py-3 text-center text-xl font-mono text-cyan-400 outline-none focus:border-cyan-500"
+               spellcheck="false" autocapitalize="characters">
+        <button id="pairBtn" class="btn btn-primary w-full max-w-sm">Connect</button>
+      </div>
+      <p class="text-xs text-slate-500 mt-4">Or scan the QR code on your laptop dashboard</p>
+    </section>
+
+    <!-- Connected Screen -->
+    <section id="connectedScreen" class="hidden">
+      <div class="mb-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Session</span>
+          <span id="sessionCodeDisplay" class="font-mono text-sm text-cyan-400 bg-charcoal-800/50 px-2 py-1 rounded border border-charcoal-700">--</span>
+        </div>
+        <p class="text-xs text-slate-500" id="phoneStatusText">Waiting for test command...</p>
+      </div>
+
+      <!-- Display Tests -->
+      <section class="card">
+        <h3 class="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-3">Display Tests</h3>
+        <p class="text-xs text-slate-500 mb-3">Fullscreen test patterns run on this phone</p>
+        <div class="pattern-grid">
+          <button class="pattern-btn" onclick="startPattern('red')" style="background:#ff0000"><span class="pattern-label">Red</span></button>
+          <button class="pattern-btn" onclick="startPattern('green')" style="background:#00ff00"><span class="pattern-label">Green</span></button>
+          <button class="pattern-btn" onclick="startPattern('blue')" style="background:#0000ff"><span class="pattern-label">Blue</span></button>
+          <button class="pattern-btn" onclick="startPattern('white')" style="background:#ffffff"><span class="pattern-label">White</span></button>
+          <button class="pattern-btn" onclick="startPattern('black')" style="background:#000000"><span class="pattern-label">Black</span></button>
+          <button class="pattern-btn" onclick="startPattern('gray')" style="background:#808080"><span class="pattern-label">Gray</span></button>
+          <button class="pattern-btn" onclick="startPattern('cyan')" style="background:#00ffff"><span class="pattern-label">Cyan</span></button>
+          <button class="pattern-btn" onclick="startPattern('magenta')" style="background:#ff00ff"><span class="pattern-label">Magenta</span></button>
+          <button class="pattern-btn" onclick="startPattern('yellow')" style="background:#ffff00"><span class="pattern-label">Yellow</span></button>
+          <button class="pattern-btn" onclick="startPattern('gradient')" style="background:linear-gradient(135deg,#ff0000,#00ff00,#0000ff)"><span class="pattern-label">Gradient</span></button>
+        </div>
+        <div class="mt-3">
+          <button class="btn btn-secondary w-full" onclick="stopPattern()">Stop Pattern</button>
+        </div>
+      </section>
+
+      <!-- Speaker Tests -->
+      <section class="card">
+        <h3 class="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-3">Speaker Tests</h3>
+        <p class="text-xs text-slate-500 mb-3">Audio tones play through this phone's speaker</p>
+        <div class="freq-grid">
+          <button class="freq-btn" onclick="playTone(100)">100 Hz</button>
+          <button class="freq-btn" onclick="playTone(250)">250 Hz</button>
+          <button class="freq-btn" onclick="playTone(500)">500 Hz</button>
+          <button class="freq-btn" onclick="playTone(1000)">1 kHz</button>
+          <button class="freq-btn" onclick="playTone(2000)">2 kHz</button>
+          <button class="freq-btn" onclick="playTone(5000)">5 kHz</button>
+          <button class="freq-btn" onclick="playTone(10000)">10 kHz</button>
+          <button class="freq-btn" onclick="stopTone()" style="background:rgba(248,113,113,0.2);color:var(--red-400);border:1px solid rgba(248,113,113,0.4)">Stop</button>
+        </div>
+        <div class="mt-3">
+          <button class="btn btn-primary w-full" onclick="runFrequencySweep()">Run Frequency Sweep</button>
+        </div>
+        <div class="mic-permission">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-xs font-medium text-cyan-400">🎤 Microphone</span>
+            <span class="conn-dot" id="micDot"></span>
+            <span class="text-xs text-slate-400" id="micText">Not requested</span>
+          </div>
+          <button class="btn btn-secondary w-full text-xs" onclick="requestMicPermission()">Request Microphone Access</button>
+        </div>
+        <div class="audio-meter"><div class="audio-meter-fill" id="audioMeterFill"></div></div>
+      </section>
+
+      <!-- Touchscreen Test -->
+      <section class="card">
+        <h3 class="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-3">Touchscreen Test</h3>
+        <p class="text-xs text-slate-500 mb-3">Tap every cell on this phone's screen</p>
+        <div class="touch-grid" id="touchGrid"></div>
+        <div class="mt-3 text-xs text-slate-400 text-center">
+          Coverage: <span id="touchCoverage" class="text-cyan-400 font-bold">0%</span> |
+          Points: <span id="touchPoints" class="text-slate-400">0</span> |
+          Multi-touch: <span id="touchMultitouch" class="text-slate-400">No</span>
+        </div>
+        <div class="mt-2">
+          <button class="btn btn-secondary w-full" onclick="resetTouchGrid()">Reset Grid</button>
+        </div>
+      </section>
+
+      <!-- Results -->
+      <section class="card">
+        <h3 class="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-3">Test Results</h3>
+        <div id="resultsContainer" class="result-box hidden"></div>
+      </section>
+
+      <div class="mt-6 flex items-center justify-center gap-2">
+        <button class="btn btn-danger" onclick="disconnectPhone()">Disconnect</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  // --- Configuration ---
+  const WS_URL = window.location.origin.replace(/^http/, 'ws');
+  const pairingCodeFromUrl = new URLSearchParams(window.location.search).get('code') || '';
+
+  // --- State ---
+  let socket = null;
+  let pairingCode = '';
+  let audioCtx = null;
+  let oscNode = null;
+  let gainNode = null;
+  let analyserNode = null;
+  let micStream = null;
+  let micProcessor = null;
+  let isSweeping = false;
+  let currentFreqBtn = null;
+  let touchHistory = [];
+  let activeTouches = new Map();
+  let sweepResults = {};
+  let sweepFreqs = [100, 250, 500, 1000, 2000, 5000, 10000];
+  let sweepIndex = 0;
+
+  // --- Elements ---
+  const pairingScreen = document.getElementById('pairingScreen');
+  const connectedScreen = document.getElementById('connectedScreen');
+  const pairingCodeInput = document.getElementById('pairingCodeInput');
+  const pairBtn = document.getElementById('pairBtn');
+  const connDot = document.getElementById('connDot');
+  const connText = document.getElementById('connText');
+  const sessionCodeDisplay = document.getElementById('sessionCodeDisplay');
+  const resultsContainer = document.getElementById('resultsContainer');
+
+  // --- Fullscreen pattern overlay ---
+  const fsOverlay = document.createElement('div');
+  fsOverlay.className = 'fullscreen-pattern';
+  fsOverlay.innerHTML = '<div class="pattern-close" onclick="stopPattern()">✕</div>';
+  document.body.appendChild(fsOverlay);
+  const fsClose = fsOverlay.querySelector('.pattern-close');
+
+  // --- WebSocket ---
+  function connectSocket() {
+    if (socket) return;
+    socket = new WebSocket(WS_URL);
+
+    socket.onopen = () => {
+      console.log('[WS] Connected');
+      if (pairingCode) {
+        socket.send(JSON.stringify({
+          type: 'phone_join',
+          pairing_code: pairingCode,
+        }));
+      }
+    };
+
+    socket.onmessage = (event) => {
+      const msg = JSON.parse(event.data);
+      handleSocketMessage(msg);
+    };
+
+    socket.onclose = () => {
+      console.log('[WS] Disconnected');
+      setConnectionStatus(false);
+      socket = null;
+      // Auto-reconnect after 3 seconds
+      setTimeout(connectSocket, 3000);
+    };
+
+    socket.onerror = (err) => {
+      console.error('[WS] Error', err);
+    };
+  }
+
+  function handleSocketMessage(msg) {
+    switch (msg.type) {
+      case 'joined':
+        pairingCode = msg.pairing_code;
+        sessionCodeDisplay.textContent = pairingCode;
+        pairingScreen.classList.add('hidden');
+        connectedScreen.classList.remove('hidden');
+        setConnectionStatus(true);
+        break;
+
+      case 'run_test':
+        handleTestCommand(msg);
+        break;
+
+      case 'error':
+        console.error('[WS] Error', msg.message);
+        alert(msg.message);
+        break;
+
+      default:
+        console.log('[WS] Unknown message', msg);
+    }
+  }
+
+  function setConnectionStatus(connected) {
+    connDot.className = `conn-dot ${connected ? 'connected' : 'disconnected'}`;
+    connText.textContent = connected ? 'Connected to Laptop' : 'Disconnected';
+    connText.className = `text-xs ${connected ? 'text-green-400' : 'text-red-400'}`;
+  }
+
+  // --- Pairing ---
+  pairBtn.addEventListener('click', () => {
+    const code = pairingCodeInput.value.trim().toUpperCase();
+    if (!code) return;
+    pairingCode = code;
+    connectSocket();
+  });
+
+  pairingCodeInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') pairBtn.click();
+  });
+
+  // Auto-fill pairing code from URL
+  if (pairingCodeFromUrl) {
+    pairingCodeInput.value = pairingCodeFromUrl;
+    pairingCode = pairingCodeFromUrl;
+    connectSocket();
+  }
+
+  // Initialize socket on load
+  connectSocket();
+
+  // --- Display Patterns ---
+  function startPattern(type) {
+    fsOverlay.classList.add('active');
+    const colors = {
+      red: '#ff0000',
+      green: '#00ff00',
+      blue: '#0000ff',
+      white: '#ffffff',
+      black: '#000000',
+      gray: '#808080',
+      cyan: '#00ffff',
+      magenta: '#ff00ff',
+      yellow: '#ffff00',
+    };
+    if (type === 'gradient') {
+      fsOverlay.style.background = 'linear-gradient(135deg, #ff0000, #00ff00, #0000ff)';
+    } else {
+      fsOverlay.style.background = colors[type] || '#ffffff';
+    }
+    document.body.style.overflow = 'hidden';
+  }
+
+  function stopPattern() {
+    fsOverlay.classList.remove('active');
+    fsOverlay.style.background = '';
+    document.body.style.overflow = '';
+  }
+
+  // Close pattern when tapping the overlay background
+  fsOverlay.addEventListener('click', (e) => {
+    if (e.target === fsOverlay) stopPattern();
+  });
+
+  // --- Speaker / Audio ---
+  function initAudio() {
+    if (!audioCtx) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContext();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function playTone(freq) {
+    stopTone();
+    initAudio();
+    oscNode = audioCtx.createOscillator();
+    gainNode = audioCtx.createGain();
+    oscNode.type = 'sine';
+    oscNode.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    oscNode.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    oscNode.start();
+    setActiveFreqBtn(freq);
+  }
+
+  function stopTone() {
+    try {
+      if (oscNode) { oscNode.stop(); oscNode.disconnect(); }
+      if (gainNode) { gainNode.disconnect(); }
+    } catch {}
+    oscNode = null;
+    gainNode = null;
+    setActiveFreqBtn(null);
+  }
+
+  function setActiveFreqBtn(freq) {
+    document.querySelectorAll('.freq-btn').forEach(btn => {
+      const btnFreq = parseInt(btn.textContent.replace(/[^\d]/g, ''));
+      if (btnFreq === freq) {
+        btn.classList.add('active');
+        currentFreqBtn = btn;
+      } else {
+        btn.classList.remove('active');
+      }
+    });
+  }
+
+  async function runFrequencySweep() {
+    if (isSweeping) return;
+    isSweeping = true;
+    sweepResults = {};
+    sweepIndex = 0;
+
+    const sweepBtn = document.querySelector('button[onclick="runFrequencySweep()"]');
+    sweepBtn.textContent = 'Sweeping...';
+    sweepBtn.disabled = true;
+
+    try {
+      for (const f of sweepFreqs) {
+        playTone(f);
+        await new Promise(r => setTimeout(r, 800));
+        // Record approximate amplitude from mic if available
+        sweepResults[f] = getCurrentMicLevel();
+        stopTone();
+      }
+    } finally {
+      stopTone();
+      isSweeping = false;
+      sweepBtn.textContent = 'Run Frequency Sweep';
+      sweepBtn.disabled = false;
+
+      // Send results to laptop
+      sendTestResult('speaker', {
+        status: 'Unable to Verify',
+        confidence: 'Low',
+        observed_value: `Frequency response measured at ${Object.keys(sweepResults).length} tones`,
+        expected_value: 'Flat frequency response within tolerance',
+        deviation: 'None',
+        evidence_source: 'Phone speaker + microphone (Web Audio API)',
+        explanation: 'Speaker frequency response measured by playing tones through the phone speaker and recording with the phone microphone. Results are indicative only - room acoustics, microphone quality, volume settings and speaker wear affect measurements. Not definitive proof of speaker authenticity.',
+        frequency_response: sweepResults,
+        sweep_completed: true,
+      });
+    }
+  }
+
+  // --- Microphone ---
+  async function requestMicPermission() {
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      initAudio();
+
+      analyserNode = audioCtx.createAnalyser();
+      analyserNode.fftSize = 256;
+
+      const source = audioCtx.createMediaStreamSource(micStream);
+      source.connect(analyserNode);
+
+      micProcessor = audioCtx.createScriptProcessor(2048, 1, 1);
+      micProcessor.onaudioprocess = (e) => {
+        const data = e.inputBuffer.getChannelData(0);
+        let rms = 0;
+        for (let i = 0; i < data.length; i++) rms += data[i] * data[i];
+        rms = Math.sqrt(rms / data.length);
+        const level = Math.round(rms * 1000);
+        document.getElementById('audioMeterFill').style.width = Math.min(level * 10, 100) + '%';
+      };
+      micProcessor.connect(audioCtx.destination);
+
+      document.getElementById('micDot').className = 'conn-dot connected';
+      document.getElementById('micText').textContent = 'Active';
+      document.getElementById('micText').className = 'text-xs text-green-400';
+    } catch (err) {
+      console.error('Mic permission denied', err);
+      document.getElementById('micDot').className = 'conn-dot disconnected';
+      document.getElementById('micText').textContent = 'Denied';
+      document.getElementById('micText').className = 'text-xs text-red-400';
+      alert('Microphone permission was denied. Speaker frequency response cannot be measured without microphone access.');
+    }
+  }
+
+  function getCurrentMicLevel() {
+    if (!analyserNode) return null;
+    const data = new Uint8Array(analyserNode.frequencyBinCount);
+    analyserNode.getByteFrequencyData(data);
+    let max = 0;
+    for (let v of data) if (v > max) max = v;
+    return Math.round((max / 255) * 100);
+  }
+
+  // --- Touchscreen Grid ---
+  function createTouchGrid() {
+    const grid = document.getElementById('touchGrid');
+    const size = 8;
+    grid.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+    grid.style.gridTemplateRows = `repeat(${size}, 1fr)`;
+    grid.innerHTML = '';
+    for (let i = 0; i < size * size; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'touch-cell';
+      cell.dataset.index = i;
+      grid.appendChild(cell);
+    }
+  }
+
+  function updateTouchStats() {
+    const cells = document.querySelectorAll('.touch-cell');
+    const touchedCells = new Set();
+    cells.forEach((c, i) => {
+      if (c.classList.contains('touched')) touchedCells.add(i);
+    });
+    const coverage = Math.round((touchedCells.size / cells.length) * 100);
+    document.getElementById('touchCoverage').textContent = coverage + '%';
+    document.getElementById('touchPoints').textContent = touchHistory.length;
+    document.getElementById('touchMultitouch').textContent =
+      new Set(touchHistory.map(t => t.id)).size > 1 ? 'Yes' : 'No';
+    if (new Set(touchHistory.map(t => t.id)).size > 1) {
+      document.getElementById('touchMultitouch').className = 'text-cyan-400 font-bold';
+    }
+  }
+
+  function resetTouchGrid() {
+    touchHistory = [];
+    activeTouches = new Map();
+    document.querySelectorAll('.touch-cell').forEach(c => c.classList.remove('touched'));
+    updateTouchStats();
+  }
+
+  function handleTouchStart(e) {
+    e.preventDefault();
+    const touches = e.changedTouches;
+    for (let t of touches) {
+      const rect = e.target.getBoundingClientRect();
+      const x = t.clientX - rect.left;
+      const y = t.clientY - rect.top;
+      const cellIndex = Math.floor(y / (rect.height / 8)) * 8 + Math.floor(x / (rect.width / 8));
+      const cell = document.querySelector(`.touch-cell[data-index="${cellIndex}"]`);
+      if (cell) cell.classList.add('touched');
+
+      activeTouches.set(t.identifier, { x, y, ts: performance.now() });
+      touchHistory.push({ id: t.identifier, x, y, ts: Date.now(), cellIndex });
+    }
+    updateTouchStats();
+  }
+
+  function handleTouchMove(e) {
+    e.preventDefault();
+    const touches = e.changedTouches;
+    for (let t of touches) {
+      if (activeTouches.has(t.identifier)) {
+        activeTouches.get(t.identifier).x = t.clientX;
+        activeTouches.get(t.identifier).y = t.clientY;
+      }
+    }
+  }
+
+  function handleTouchEnd(e) {
+    e.preventDefault();
+    const touches = e.changedTouches;
+    for (let t of touches) {
+      activeTouches.delete(t.identifier);
+    }
+  }
+
+  document.getElementById('touchGrid').addEventListener('touchstart', handleTouchStart, { passive: false });
+  document.getElementById('touchGrid').addEventListener('touchmove', handleTouchMove, { passive: false });
+  document.getElementById('touchGrid').addEventListener('touchend', handleTouchEnd, { passive: false });
+
+  createTouchGrid();
+
+  // --- Send test result to laptop ---
+  function sendTestResult(component, resultData) {
+    resultsContainer.classList.remove('hidden');
+    resultsContainer.innerHTML = `
+      <div class="result-line"><span class="result-label">Component</span><span class="result-value">${component}</span></div>
+      <div class="result-line"><span class="result-label">Status</span><span class="result-value">${resultData.status}</span></div>
+      <div class="result-line"><span class="result-label">Confidence</span><span class="result-value">${resultData.confidence}</span></div>
+      <div class="result-line"><span class="result-label">Time</span><span class="result-value">${new Date().toLocaleTimeString()}</span></div>
+    `;
+
+    if (socket && socket.readyState === WebSocket.OPEN) {
+      socket.send(JSON.stringify({
+        type: 'phone_test_result',
+        pairing_code: pairingCode,
+        component: component,
+        result: resultData,
+      }));
+    }
+  }
+
+  // --- Handle test commands from laptop ---
+  function handleTestCommand(msg) {
+    const component = msg.component;
+    const config = msg.test_config || {};
+
+    console.log('[Phone] Test command:', component, config);
+
+    // Notify laptop that test started
+    if (socket && socket.readyState === WebSocket.OPEN) {
+      socket.send(JSON.stringify({
+        type: 'phone_test_started',
+        pairing_code: pairingCode,
+        component: component,
+      }));
+    }
+
+    if (component === 'speaker') {
+      runFrequencySweep();
+    } else if (component === 'touchscreen') {
+      // Touchscreen is interactive - just notify that grid is ready
+      sendTestResult('touchscreen', {
+        status: 'Unable to Verify',
+        confidence: 'Low',
+        observed_value: 'Touch grid active on phone - tap cells to test',
+        expected_value: 'Responsive touch grid with full coverage',
+        deviation: 'No touch data yet',
+        evidence_source: 'Phone touchscreen (touch events)',
+        explanation: 'Touchscreen test grid is active on this phone. Tap every cell to record touch coordinates and test responsiveness.',
+        touchscreen_ready: true,
+      });
+    } else if (component === 'display') {
+      sendTestResult('display', {
+        status: 'Unable to Verify',
+        confidence: 'Low',
+        observed_value: 'Display test patterns available on phone',
+        expected_value: 'Fullscreen color and grayscale patterns',
+        deviation: 'No pattern selected yet',
+        evidence_source: 'Phone display (CSS)',
+        explanation: 'Display test patterns are available on this phone. Use the pattern buttons to display fullscreen colors for visual inspection.',
+        display_patterns_ready: true,
+      });
+    } else if (component === 'battery') {
+      sendTestResult('battery', {
+        status: 'Unable to Verify',
+        confidence: 'Low',
+        observed_value: 'Battery data not available via phone browser',
+        expected_value: 'Battery health, level, temperature, voltage, cycle count',
+        deviation: 'Browser APIs cannot access battery health/cycle data',
+        evidence_source: 'Phone browser (limited)',
+        explanation: 'Battery authenticity data must be retrieved via ADB from the laptop. The phone browser cannot access battery health, cycle count, or manufacturer identifiers.',
+      });
+    }
+  }
+
+  function disconnectPhone() {
+    if (socket && socket.readyState === WebSocket.OPEN) {
+      socket.close();
+    }
+    socket = null;
+    pairingCode = '';
+    pairingCodeInput.value = '';
+    pairingScreen.classList.remove('hidden');
+    connectedScreen.classList.add('hidden');
+    setConnectionStatus(false);
+    stopTone();
+    stopPattern();
+  }
+
+  // Cleanup on page unload
+  window.addEventListener('beforeunload', () => {
+    stopTone();
+    stopPattern();
+    if (micStream) {
+      micStream.getTracks().forEach(track => track.stop());
+    }
+  });
+</script>
+</body>
+</html>
